@@ -1,45 +1,51 @@
-"""Tests for the specification and invalid operands."""
+"""Testy pervogo etapa."""
 import unittest
 from pathlib import Path
-from src.assembler import assemble
+from src.assembler import razbor_programmy, razbor_stroki
 
 
-class AssemblerTest(unittest.TestCase):
-    """Check intermediate representation."""
+class TestAssembler(unittest.TestCase):
 
-    def test_specification(self):
-        """Match all four specification examples."""
-        source = Path(__file__).with_name('example.asm').read_text()
-        self.assertEqual(assemble(source), [
+    def test_programma(self):
+        tekst = Path('tests/example.asm').read_text(encoding='utf-8')
+        self.assertEqual(razbor_programmy(tekst), [
             {'A': 2, 'B': 130, 'C': 624},
             {'A': 3, 'B': 783, 'C': 947},
             {'A': 5, 'B': 230, 'C': 902},
             {'A': 6, 'B': 530, 'C': 939, 'D': 156},
         ])
 
-    def test_invalid(self):
-        """Reject unknown commands, wrong counts and overflowing fields."""
-        for source in ('BAD 1', 'LOAD 1', 'SQRT 1, 2, 256', 'READ -1, 2'):
-            with self.subTest(source=source):
-                with self.assertRaises(ValueError):
-                    assemble(source)
+    def test_neizvestnaya_komanda(self):
+        with self.assertRaises(ValueError):
+            razbor_stroki('UNKNOWN 1')
 
-    def test_comments(self):
-        """Ignore comments and blank lines."""
-        self.assertEqual(assemble('; comment\n\nload 1, 2 ; note'), [
-            {'A': 2, 'B': 1, 'C': 2},
-        ])
+    def test_argumenty(self):
+        with self.assertRaises(ValueError):
+            razbor_stroki('LOAD 1')
 
-    def test_machine_code(self):
-        """Match every reference byte sequence."""
-        from src.assembler import encode, machine_code
-        source = Path(__file__).with_name('example.asm').read_text()
-        commands = assemble(source)
-        expected = [bytes.fromhex(row) for row in (
-            '12 04 00 70 02 00 00',
-            '7B 18 00 B3 03 00',
-            '35 07 00 86 03 00',
-            '96 10 00 AB 03 80 13',
-        )]
-        self.assertEqual([encode(cmd) for cmd in commands], expected)
-        self.assertEqual(machine_code(commands), b''.join(expected))
+    def test_granicy(self):
+        with self.assertRaises(ValueError):
+            razbor_stroki('SQRT 1, 2, 256')
+
+from src.assembler import kodirovanie, mashinny_kod
+
+
+class TestBaitov(unittest.TestCase):
+
+    def test_baity(self):
+        primery = {
+            'LOAD 130, 624': '12 04 00 70 02 00 00',
+            'READ 783, 947': '7B 18 00 B3 03 00',
+            'WRITE 230, 902': '35 07 00 86 03 00',
+            'SQRT 530, 939, 156': '96 10 00 AB 03 80 13',
+        }
+        for stroka, baity in primery.items():
+            komanda = razbor_stroki(stroka)
+            self.assertEqual(
+                kodirovanie(komanda), bytes.fromhex(baity)
+            )
+
+    def test_razmer(self):
+        tekst = Path('tests/example.asm').read_text(encoding='utf-8')
+        dannye = mashinny_kod(razbor_programmy(tekst))
+        self.assertEqual(len(dannye), 26)

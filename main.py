@@ -1,31 +1,42 @@
-"""CLI for the assembler, variant 7, stages 1 and 2."""
+"""CLI assembler. Etapy 1 i 2."""
 import argparse
 from pathlib import Path
-from src.assembler import assemble, encode, machine_code
+from src.assembler import (
+    razbor_programmy, kodirovanie, mashinny_kod
+)
 
 
 def main():
-    """Read source, assemble, save bytes and optionally show tests."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('source', type=Path)
-    parser.add_argument('output', type=Path)
+    """Razbor programmy i zapis mashinnogo koda."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('istochnik', type=Path)
+    parser.add_argument('vyhod', type=Path)
     parser.add_argument('--test', action='store_true')
     parser.add_argument('--stage1', action='store_true')
-    args = parser.parse_args()
+    parametry = parser.parse_args()
+
     try:
-        commands = assemble(args.source.read_text(encoding='utf-8'))
-        if not args.stage1:
-            data = machine_code(commands)
-            args.output.write_bytes(data)
-            print(f'Размер файла: {len(data)} байт')
-    except (OSError, ValueError) as error:
-        parser.error(str(error))
-    if args.test:
-        for command in commands:
-            if args.stage1:
-                print(', '.join(f'{k}={v}' for k, v in command.items()))
+        tekst = parametry.istochnik.read_text(encoding='utf-8')
+        komandy = razbor_programmy(tekst)
+
+        if not parametry.stage1:
+            dannye = mashinny_kod(komandy)
+            parametry.vyhod.write_bytes(dannye)
+            print(f'Razmer faila: {len(dannye)} bait')
+
+    except (OSError, ValueError) as oshibka:
+        parser.error(str(oshibka))
+
+    if parametry.test:
+        for komanda in komandy:
+            if parametry.stage1:
+                print(', '.join(
+                    f'{p}={x}' for p, x in komanda.items()
+                ))
             else:
-                print(', '.join(f'0x{b:02X}' for b in encode(command)))
+                print(', '.join(
+                    f'0x{x:02X}' for x in kodirovanie(komanda)
+                ))
 
 
 if __name__ == '__main__':
