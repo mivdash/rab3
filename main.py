@@ -6,45 +6,33 @@ from src.assembler import (
 )
 
 
-def main():
-    """разбор программы и запись машинного кода."""
-    # настройка аргументов командной строки
-    parser = argparse.ArgumentParser()
+def main():  # разбор программы и запись машинного кода.
+    parser = argparse.ArgumentParser()  # настройка аргументов командной строки
     parser.add_argument('istochnik', type=Path)
     parser.add_argument('vyhod', type=Path)
     parser.add_argument('--test', action='store_true')
     parser.add_argument('--stage1', action='store_true')
-    # получение введённых аргументов
-    parametry = parser.parse_args()
+    parametry = parser.parse_args()  # получение введённых аргументов
 
     try:
-        # чтение исходного файла
-        tekst = parametry.istochnik.read_text(encoding='utf-8')
-        # перевод текста в список словарей
-        komandy = razbor_programmy(tekst)
+        tekst = parametry.istochnik.read_text(encoding='utf-8')  # чтение исходного файла
+        komandy = razbor_programmy(tekst)  # перевод текста в список словарей
 
-        # формирование машинного кода на втором этапе
-        if not parametry.stage1:
-            # получение последовательности байтов
-            dannye = mashinny_kod(komandy)
-            # запись двоичного файла
-            parametry.vyhod.write_bytes(dannye)
+        if not parametry.stage1:  # формирование машинного кода на втором этапе
+            dannye = mashinny_kod(komandy)  # получение последовательности байтов
+            parametry.vyhod.write_bytes(dannye)  # запись двоичного файла
             print(f'Razmer faila: {len(dannye)} bait')
 
-    # обработка ошибок
-    except (OSError, ValueError) as oshibka:
+    except (OSError, ValueError) as oshibka:  # обработка ошибок
         parser.error(str(oshibka))
 
-    # вывод результатов в режиме тестирования
-    if parametry.test:
+    if parametry.test:  # вывод результатов в режиме тестирования
         for komanda in komandy:
-            # вывод промежуточного представления
-            if parametry.stage1:
+            if parametry.stage1:  # вывод промежуточного представления
                 print(', '.join(
                     f'{p}={x}' for p, x in komanda.items()
                 ))
-            # вывод машинного кода
-            else:
+            else:  # вывод машинного кода
                 print(', '.join(
                     f'0x{x:02X}' for x in kodirovanie(komanda)
                 ))
