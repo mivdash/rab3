@@ -1,62 +1,26 @@
-# Конфигурационное управление — ПР №3, вариант 7
+﻿# PR 3 - Variant 7 - Etap 1
 
-## Этапы 1 и 2
-Ассемблер на Python 3 переводит текст программы в список словарей
-с полями A, B, C, D. На втором этапе команды кодируются в little-endian и записываются
-в бинарный файл. Внешние зависимости не требуются.
+CLI assembler. Intermediate representation.
 
-## Синтаксис
-Одна команда на строку, аргументы разделяются запятыми. Числа десятичные,
-неотрицательные. Регистр мнемоник не важен. Комментарии начинаются с `;`.
+## Commands
 
-| Команда | A | B | C | D |
-| --- | --- | --- | --- | --- |
-| LOAD B, C | 2 | адрес (21 бит) | константа (30 бит) | — |
-| READ B, C | 3 | адрес (21 бит) | адрес (21 бит) | — |
-| WRITE B, C | 5 | адрес (21 бит) | адрес (21 бит) | — |
-| SQRT B, C, D | 6 | адрес (21 бит) | адрес (21 бит) | смещение (8 бит) |
+- LOAD address, constant
+- READ address, address
+- WRITE address, address
+- SQRT address, address, offset
 
-`LOAD`: M[B] = C. `READ`: M[C] = M[M[B]].
-`WRITE`: M[M[C]] = M[B]. `SQRT`: M[M[B]] = sqrt(M[M[C] + D]).
-На обоих этапах команды не исполняются.
+## Run
 
-## Функции
-- `parse_line` — разбор команды и проверка диапазонов.
-- `assemble` — перевод текста в список словарей.
-- `encode` — упаковка полей A, B, C, D в байты.
-- `machine_code` — объединение байтов всех команд.
-- `main` — аргументы CLI, чтение, запись и тестовый вывод.
+python main.py tests/example.asm output.bin --test
 
-## Формат машинного кода
-A занимает биты 0–2, B — 3–23, C — 24–53 для LOAD,
-24–44 для остальных команд; D у SQRT занимает биты 45–52.
-LOAD и SQRT занимают 7 байт, READ и WRITE — 6 байт.
+## Tests
 
-## Запуск
-```sh
-python3 main.py tests/example.asm output.bin --stage1 --test
-python3 main.py tests/example.asm output.bin --test
-python3 -m unittest discover -s tests -v
-```
-Также доступен `./run.sh tests/example.asm output.bin --test`.
-Первый аргумент — исходник, второй — выходной бинарный файл.
-`--stage1` отключает запись файла и сохраняет режим первого этапа.
-`--test` печатает поля для этапа 1 или байты для этапа 2.
-Сборка не требуется; нужен Python 3.
+python -m unittest discover -s tests -v
 
-## Ожидаемый вывод этапа 1
-```text
-A=2, B=130, C=624
-A=3, B=783, C=947
-A=5, B=230, C=902
-A=6, B=530, C=939, D=156
-```
+## Functions
 
-## Ожидаемый вывод этапа 2
-```text
-Размер файла: 26 байт
-0x12, 0x04, 0x00, 0x70, 0x02, 0x00, 0x00
-0x7B, 0x18, 0x00, 0xB3, 0x03, 0x00
-0x35, 0x07, 0x00, 0x86, 0x03, 0x00
-0x96, 0x10, 0x00, 0xAB, 0x03, 0x80, 0x13
-```
+- razbor_stroki: parses one instruction.
+- razbor_programmy: parses the entire program.
+- main: handles command-line arguments.
+
+Binary encoding is implemented in etap2.
