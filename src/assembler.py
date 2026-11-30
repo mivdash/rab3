@@ -1,6 +1,6 @@
-"""Assembler for variant 7, stages 1 and 2."""
+"""Etap 1. Razbor komand."""
 
-SPECS = {
+SLOVAR_KOMAND = {
     'LOAD': (2, (21, 30)),
     'READ': (3, (21, 21)),
     'WRITE': (5, (21, 21)),
@@ -8,53 +8,67 @@ SPECS = {
 }
 
 
-def parse_line(line):
-    """Translate one instruction into named fields."""
-    name, _, operands = line.partition(' ')
-    if name.upper() not in SPECS:
-        raise ValueError(f'Unknown command: {name}')
-    opcode, widths = SPECS[name.upper()]
-    values = [int(value.strip()) for value in operands.split(',')]
-    if len(values) != len(widths):
+def razbor_stroki(stroka):
+    """Razbor odnoi komandy."""
+    nazvanie, _, argumenty = stroka.partition(' ')
+    if nazvanie.upper() not in SLOVAR_KOMAND:
+        raise ValueError(f'Unknown command: {nazvanie}')
+
+    kod, razmery = SLOVAR_KOMAND[nazvanie.upper()]
+    znacheniya = [
+        int(x.strip()) for x in argumenty.split(',')
+    ]
+
+    if len(znacheniya) != len(razmery):
         raise ValueError('Incorrect operand count')
-    for value, width in zip(values, widths):
-        if not 0 <= value < (1 << width):
-            raise ValueError(f'Operand out of range: {value}')
-    return dict(zip('ABCD', [opcode, *values]))
+
+    for chislo, razmer in zip(znacheniya, razmery):
+        if not 0 <= chislo < (1 << razmer):
+            raise ValueError(f'Operand out of range: {chislo}')
+
+    return dict(zip('ABCD', [kod, *znacheniya]))
 
 
-def assemble(source):
-    """Translate source text into intermediate representation."""
-    result = []
-    for number, line in enumerate(source.splitlines(), start=1):
-        line = line.split(';', 1)[0].strip()
-        if line:
+def razbor_programmy(tekst):
+    """Razbor vsei programmy."""
+    rezultat = []
+
+    for nomer, stroka in enumerate(tekst.splitlines(), start=1):
+        stroka = stroka.split(';', 1)[0].strip()
+        if stroka:
             try:
-                result.append(parse_line(' '.join(line.split())))
-            except ValueError as error:
-                raise ValueError(f'Line {number}: {error}') from error
-    return result
+                stroka = ' '.join(stroka.split())
+                rezultat.append(razbor_stroki(stroka))
+            except ValueError as oshibka:
+                raise ValueError(
+                    f'Line {nomer}: {oshibka}'
+                ) from oshibka
 
+    return rezultat
 
-OPCODE_WIDTH = 3
-ENCODING = {
-    opcode: (widths, size)
-    for (opcode, widths), size in zip(SPECS.values(), (7, 6, 6, 7))
+RAZMER_KODA = 3
+
+SLOVAR_KODIROVANIYA = {
+    kod: (razmery, razmer)
+    for (kod, razmery), razmer in
+    zip(SLOVAR_KOMAND.values(), (7, 6, 6, 7))
 }
 
 
-def encode(command):
-    """Pack instruction fields into little-endian bytes."""
-    opcode = command['A']
-    widths, size = ENCODING[opcode]
-    value = opcode
-    shift = OPCODE_WIDTH
-    for field, width in zip('BCD', widths):
-        value |= command[field] << shift
-        shift += width
-    return value.to_bytes(size, 'little')
+def kodirovanie(komanda):
+    """Perevod komandy v baity."""
+    kod = komanda['A']
+    razmery, razmer = SLOVAR_KODIROVANIYA[kod]
+    chislo = kod
+    sdvig = RAZMER_KODA
+
+    for pole, dlina in zip('BCD', razmery):
+        chislo |= komanda[pole] << sdvig
+        sdvig += dlina
+
+    return chislo.to_bytes(razmer, 'little')
 
 
-def machine_code(commands):
-    """Join encoded instructions into the binary program."""
-    return b''.join(encode(command) for command in commands)
+def mashinny_kod(komandy):
+    """Obedinenie baitov vseh komand."""
+    return b''.join(kodirovanie(x) for x in komandy)
