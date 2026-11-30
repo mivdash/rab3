@@ -4,27 +4,20 @@ from pathlib import Path
 from src.assembler import razbor_programmy
 
 
-def main():
-    """чтение файла и вывод полей."""
-    # настройка аргументов командной строки
-    parser = argparse.ArgumentParser()
+def main():  # чтение файла и вывод полей.
+    parser = argparse.ArgumentParser()  # настройка аргументов командной строки
     parser.add_argument('istochnik', type=Path)
     parser.add_argument('vyhod', type=Path)
     parser.add_argument('--test', action='store_true')
-    # получение введённых аргументов
-    parametry = parser.parse_args()
+    parametry = parser.parse_args()  # получение введённых аргументов
 
     try:
-        # чтение исходного файла
-        tekst = parametry.istochnik.read_text(encoding='utf-8')
-        # перевод текста в список словарей
-        komandy = razbor_programmy(tekst)
-    # обработка ошибок
-    except (OSError, ValueError) as oshibka:
+        tekst = parametry.istochnik.read_text(encoding='utf-8')  # чтение исходного файла
+        komandy = razbor_programmy(tekst)  # перевод текста в список словарей
+    except (OSError, ValueError) as oshibka:  # обработка ошибок
         parser.error(str(oshibka))
 
-    # вывод результатов в режиме тестирования
-    if parametry.test:
+    if parametry.test:  # вывод результатов в режиме тестирования
         for komanda in komandy:
             print(', '.join(
                 f'{pole}={chislo}'

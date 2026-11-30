@@ -1,7 +1,6 @@
 """первый этап — разбор команд."""
 
-# словарь команд и размеры полей
-SLOVAR_KOMAND = {
+SLOVAR_KOMAND = {  # словарь команд и размеры полей
     'LOAD': (2, (21, 30)),  # загрузка константы
     'READ': (3, (21, 21)),  # чтение из памяти
     'WRITE': (5, (21, 21)),  # запись в память
@@ -9,50 +8,36 @@ SLOVAR_KOMAND = {
 }
 
 
-def razbor_stroki(stroka):
-    """разбор одной команды."""
-    # разделение команды и аргументов
-    nazvanie, _, argumenty = stroka.partition(' ')
-    # проверка существования команды
-    if nazvanie.upper() not in SLOVAR_KOMAND:
+def razbor_stroki(stroka):  # разбор одной команды.
+    nazvanie, _, argumenty = stroka.partition(' ')  # разделение команды и аргументов
+    if nazvanie.upper() not in SLOVAR_KOMAND:  # проверка существования команды
         raise ValueError(f'Unknown command: {nazvanie}')
 
-    # получение кода и размеров полей
-    kod, razmery = SLOVAR_KOMAND[nazvanie.upper()]
-    # преобразование аргументов в числа
-    znacheniya = [
+    kod, razmery = SLOVAR_KOMAND[nazvanie.upper()]  # получение кода и размеров полей
+    znacheniya = [  # преобразование аргументов в числа
         int(x.strip()) for x in argumenty.split(',')
     ]
 
-    # проверка количества аргументов
-    if len(znacheniya) != len(razmery):
+    if len(znacheniya) != len(razmery):  # проверка количества аргументов
         raise ValueError('Incorrect operand count')
 
-    # проверка диапазона значений
-    for chislo, razmer in zip(znacheniya, razmery):
+    for chislo, razmer in zip(znacheniya, razmery):  # проверка диапазона значений
         if not 0 <= chislo < (1 << razmer):
             raise ValueError(f'Operand out of range: {chislo}')
 
-    # создание промежуточного представления
-    return dict(zip('ABCD', [kod, *znacheniya]))
+    return dict(zip('ABCD', [kod, *znacheniya]))  # создание промежуточного представления
 
 
-def razbor_programmy(tekst):
-    """разбор всей программы."""
-    # список разобранных команд
-    rezultat = []
+def razbor_programmy(tekst):  # разбор всей программы.
+    rezultat = []  # список разобранных команд
 
-    # построчное чтение программы
-    for nomer, stroka in enumerate(tekst.splitlines(), start=1):
-        # удаление комментариев и пробелов
-        stroka = stroka.split(';', 1)[0].strip()
+    for nomer, stroka in enumerate(tekst.splitlines(), start=1):  # построчное чтение программы
+        stroka = stroka.split(';', 1)[0].strip()  # удаление комментариев и пробелов
         if stroka:
             try:
                 stroka = ' '.join(stroka.split())
-                # добавление команды в список
-                rezultat.append(razbor_stroki(stroka))
-            # обработка ошибки с номером строки
-            except ValueError as oshibka:
+                rezultat.append(razbor_stroki(stroka))  # добавление команды в список
+            except ValueError as oshibka:  # обработка ошибки с номером строки
                 raise ValueError(
                     f'Line {nomer}: {oshibka}'
                 ) from oshibka
