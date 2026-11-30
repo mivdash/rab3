@@ -1,26 +1,27 @@
-﻿# PR 3 - Variant 7 - Etap 1
+# PR 3 - Variant 7
 
-CLI assembler. Intermediate representation.
+Assembler for educational virtual machine.
 
-## Commands
+## Komandy
 
-- LOAD address, constant
-- READ address, address
-- WRITE address, address
-- SQRT address, address, offset
+- LOAD B, C
+- READ B, C
+- WRITE B, C
+- SQRT B, C, D
 
-## Run
+## Funkcii
+
+- SLOVAR_KOMAND - specification.
+- razbor_stroki - parse one instruction.
+- razbor_programmy - parse entire source.
+- main - command line interface.
+
+## Zapusk
 
 python main.py tests/example.asm output.bin --test
 
-## Tests
+## Testy
 
 python -m unittest discover -s tests -v
 
-## Functions
-
-- razbor_stroki: parses one instruction.
-- razbor_programmy: parses the entire program.
-- main: handles command-line arguments.
-
-Binary encoding is implemented in etap2.
+Python 3.8+ is required. No external dependencies.
